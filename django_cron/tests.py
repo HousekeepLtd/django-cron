@@ -8,7 +8,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from django import db
-from django.test import TransactionTestCase
+from django.test import TestCase, TransactionTestCase
 from django.core.management import call_command
 from django.test.utils import override_settings
 from django.test.client import Client
@@ -482,3 +482,12 @@ class FailureReportTests(BaseTests):
         self.assertEqual(
             ['foo@bar.com', 'x@y.com'], kwargs['recipient_list']
         )
+
+
+class MigrationTests(TestCase):
+    def test_models_match_migrations(self):
+        """
+        The models have no changes that are missing from the migrations, whatever
+        the Django version's default DEFAULT_AUTO_FIELD is.
+        """
+        call('makemigrations', 'django_cron', check=True, dry_run=True)
